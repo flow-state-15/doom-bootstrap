@@ -6,8 +6,8 @@
 
 ;; Some functionality uses this to identify you, e.g. GPG configuration, email
 ;; clients, file templates and snippets. It is optional.
-;; (setq user-full-name "<Your Name>"
-;;       user-mail-address "<you@youremail.com>")
+;; (setq user-full-name "Your Name"
+;;       user-mail-address "your email")
 
 ;; Doom exposes five (optional) variables for controlling fonts in Doom:
 ;;
