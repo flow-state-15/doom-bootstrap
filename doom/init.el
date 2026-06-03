@@ -52,13 +52,6 @@
        window-select     ; visually switch windows
        workspaces        ; tab emulation, persistence & separate workspaces
        ;;zen               ; distraction-free coding or writing
-	   modeline
-	   ophints
-	   (popup +defaults)
-	   which-key
-	   ;; vc-gutter
-       ;; vi-tilde-fringe
-       ;; window-select
 
        :editor
        (evil +everywhere); come to the dark side, we have cookies
@@ -139,7 +132,7 @@
        ;;elm               ; care for a cup of TEA?
        emacs-lisp        ; drown in parentheses
        ;;erlang            ; an elegant language for a more civilized age
-       ess               ; emacs speaks statistics
+       ;;ess               ; emacs speaks statistics (needs R; disabled)
        ;;factor
        ;;faust             ; dsp, but you get to keep your soul
        ;;fortran           ; in FORTRAN, GOD is REAL (unless declared INTEGER)
@@ -184,7 +177,7 @@
        sh                ; she sells {ba,z,fi}sh shells on the C xor
        ;;sml
        ;;solidity          ; do you need a blockchain? No.
-       swift             ; who asked for emoji variables?
+       ;;swift             ; who asked for emoji variables? (disabled)
        ;;terra             ; Earth and Moon in alignment for performance.
        (web +tree-sitter)               ; the tubes
        yaml              ; JSON, but readable
@@ -204,5 +197,4 @@
        ;;(rss +org)        ; emacs as an RSS reader
 
        :config
-       literate
        (default +bindings +smartparens))

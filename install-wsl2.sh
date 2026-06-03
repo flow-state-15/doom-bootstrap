@@ -1,70 +1,98 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "==> Doom Emacs Bootstrap - WSL2 + Ubuntu - Option A"
+echo "==> Doom Emacs Bootstrap - WSL2 + Ubuntu"
+echo "    This sets up a WORKING EDITOR (Emacs + Doom + config + fonts + base tools)."
+echo "    Per-language tooling (LSP servers, formatters, Node, etc.) is documented"
+echo "    in DEPENDENCIES.md and installed by you as needed."
+echo ""
 
 echo "-> Updating system..."
 sudo apt update && sudo apt upgrade -y
 
-echo "-> Installing build dependencies and tools..."
+echo "-> Installing base tools and Emacs build/runtime deps..."
 sudo apt install -y \
-  git ripgrep fd-find build-essential \
+  git curl unzip ripgrep fd-find build-essential \
+  cmake libtool-bin \
+  sqlite3 libsqlite3-dev \
+  libxml2-utils shfmt sbcl shellcheck markdown \
   libgccjit-13-dev libgtk-3-dev libgnutls28-dev \
-  shellcheck markdown
+  emacs
 
-echo "-> Installing Emacs..."
-sudo apt install -y emacs
+# Doom expects `fd`; Debian/Ubuntu ship it as `fdfind`.
+echo "-> Linking fd -> fdfind..."
+mkdir -p "$HOME/.local/bin"
+if command -v fdfind >/dev/null 2>&1; then
+  ln -sf "$(command -v fdfind)" "$HOME/.local/bin/fd"
+fi
 
-# Note: For bleeding-edge native-comp, user can later compile from source.
-# Current Ubuntu packages have decent native-comp support on 24.04+.
-
-# 2. Fonts
+# Fonts (Nerd Font symbols; config.el uses "Symbols Nerd Font Mono")
 echo "-> Installing fonts..."
 sudo apt install -y fonts-noto-color-emoji
-mkdir -p ~/.local/share/fonts
+FONT_DIR="$HOME/.local/share/fonts"
+mkdir -p "$FONT_DIR"
+FONT_TMP="$(mktemp -d)"
+if curl -fL -o "$FONT_TMP/symbols.zip" \
+  "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/NerdFontsSymbolsOnly.zip"; then
+  unzip -o "$FONT_TMP/symbols.zip" -d "$FONT_TMP/symbols" >/dev/null
+  cp "$FONT_TMP"/symbols/*.ttf "$FONT_DIR"/ 2>/dev/null || true
+  fc-cache -f "$FONT_DIR" >/dev/null
+else
+  echo "   (warning) Nerd Font download failed; run 'M-x nerd-icons-install-fonts' in Emacs later."
+fi
+rm -rf "$FONT_TMP"
 
-curl -fL -o ~/.local/share/fonts/SymbolsNerdFontMono-Regular.ttf \
-  "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/SymbolsNerdFontMono.zip" || true
-
-fc-cache -fv
-
-# 3. Doom Emacs
+# Doom Emacs
 DOOM_DIR="$HOME/.config/emacs"
 PERSONAL_DOOM_DIR="$HOME/.config/doom"
 REPO_DOOM_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/doom"
 
-echo "-> Setting up Doom Emacs..."
+echo "-> Installing Doom Emacs..."
 if [ ! -d "$DOOM_DIR" ]; then
   git clone --depth 1 https://github.com/doomemacs/doomemacs "$DOOM_DIR"
 fi
 
+# Symlink the personal config from this repo. If a real dir/file already exists
+# there, back it up so we don't create a nested symlink inside it.
 mkdir -p "$(dirname "$PERSONAL_DOOM_DIR")"
+if [ -e "$PERSONAL_DOOM_DIR" ] && [ ! -L "$PERSONAL_DOOM_DIR" ]; then
+  backup="${PERSONAL_DOOM_DIR}.bak.$(date +%Y%m%d%H%M%S)"
+  echo "   Existing $PERSONAL_DOOM_DIR found; backing up to $backup"
+  mv "$PERSONAL_DOOM_DIR" "$backup"
+fi
 ln -sfn "$REPO_DOOM_DIR" "$PERSONAL_DOOM_DIR"
 
-# Add to shell configs
+# Shell env
 for rcfile in ~/.bashrc ~/.zshrc; do
   if [ -f "$rcfile" ]; then
     if ! grep -q '.config/emacs/bin' "$rcfile"; then
       {
         echo ''
         echo '# Doom Emacs'
-        echo 'export PATH="$HOME/.config/emacs/bin:$PATH"'
+        echo 'export PATH="$HOME/.local/bin:$HOME/.config/emacs/bin:$PATH"'
         echo 'export DOOMDIR="$HOME/.config/doom"'
       } >> "$rcfile"
     fi
   fi
 done
 
-source ~/.bashrc 2>/dev/null || source ~/.zshrc 2>/dev/null || true
-
-# 4. Install & sync
-echo "-> Running doom install & sync..."
-"$DOOM_DIR/bin/doom" install
-"$DOOM_DIR/bin/doom" env
+# Install packages for our config, then snapshot env for GUI Emacs.
+# (Config is already symlinked, so 'doom sync' is the right entry point.)
+echo "-> Running doom sync (installs packages; first run takes a while)..."
 "$DOOM_DIR/bin/doom" sync
+"$DOOM_DIR/bin/doom" env
 
-echo ""
-echo "==> Installation complete on WSL2!"
-echo "Run Emacs with: emacs or emacs -nw"
-echo ""
-echo "Recommended: Run 'M-x doom/doctor' after first launch."
+cat <<'EOF'
+
+==> Base installation complete on WSL2.
+
+Next steps:
+  1. Open a new shell (or 'source ~/.bashrc') so PATH/DOOMDIR are set.
+  2. Launch Emacs:  emacs   (or  emacs -nw)
+  3. Run  M-x doom/doctor  to check health.
+
+IMPORTANT - language tooling is NOT installed yet:
+  * Your JS/TS/JSON/YAML stack needs Node (see DEPENDENCIES.md, section 0).
+  * After installing any tool, run 'doom env' so GUI Emacs can find it.
+  * See DEPENDENCIES.md for per-language servers/formatters.
+EOF

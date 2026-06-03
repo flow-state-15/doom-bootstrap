@@ -28,11 +28,11 @@ I'm not building it yet. Right now I'm keeping things simpler so I can actually 
 
 ## Quick Start
 
-Clone the repo and run the install script for your system:
+Clone the repo (anywhere - the scripts find their own path) and run the install script for your system:
 
 ```bash
-git clone https://github.com/yourusername/doom-bootstrap.git ~/dotfiles/doom-bootstrap
-cd ~/dotfiles/doom-bootstrap
+git clone git@github.com:flow-state-15/doom-bootstrap.git ~/doom-bootstrap
+cd ~/doom-bootstrap
 
 # macOS
 ./install-macos.sh
@@ -41,13 +41,29 @@ cd ~/dotfiles/doom-bootstrap
 ./install-wsl2.sh
 ```
 
-After it finishes, your personal config lives in the doom/ folder of this repo and gets symlinked to ~/.config/doom.
+After it finishes, your personal config lives in the `doom/` folder of this repo and gets symlinked to `~/.config/doom`, with Doom itself in `~/.config/emacs`.
+
+### What the scripts do (and don't)
+
+The scripts set up a **working editor**: Emacs, Doom, the symlinked config, fonts, and the small stable base tools. They deliberately **do not** install language runtimes, LSP servers, or formatters - those vary too much by machine and are documented in **[DEPENDENCIES.md](DEPENDENCIES.md)** to manually install as needed.
+
+All languages are enabled for **syntax highlighting out of the box**. To get completion / go-to-definition / format-on-save for a language, follow its section in `DEPENDENCIES.md`.
+
+> Node is the gateway to the JS/TS/JSON/YAML stack and is intentionally user-managed - see `DEPENDENCIES.md` section 0 first.
+
+### First run
+
+```
+M-x doom/doctor      # health check
+```
+
+Whenever installing a new tool later, run `doom env` so GUI Emacs picks up your PATH, then restart Emacs.
 
 ## Notes
 
 The leader key is SPC (standard Doom behavior).
 Most of the navigation stuff lives under SPC s and SPC f.
-I enabled C, C++, Python and Lua by default.
-Common Lisp uses Sly (not SLIME).
+
+Languages: my daily drivers are JS/TS, JSON, XML, YAML, and PHP (work) plus Common Lisp via Sly/SBCL (personal). Everything else (Rust, Go, C/C++, Python, Lua, Zig, etc.) is enabled for reading/highlighting; install its tooling from `DEPENDENCIES.md` if I start writing it. Common Lisp uses Sly (not SLIME). XML uses Emacs' built-in `nxml-mode`.
 
 This setup will probably change as I use it more and figure out what I actually need. For now, this feels like a good place to start.
