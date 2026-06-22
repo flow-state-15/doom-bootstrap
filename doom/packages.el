@@ -56,17 +56,16 @@
 ;; Personal packages go here.
 ;; Run `doom sync` after editing.
 
-(package! org-roam)                    ; Core for networked notes
+;; org-roam is provided by the (org +roam) module in init.el; only the extras
+;; need to be declared here.
 (package! org-roam-ui)                 ; Graph view (helps with Obsidian transition)
 (package! org-modern)                  ; Beautiful Org UI
 
-;; Sly is already enabled via :lang (lisp +sly) in init.el
+;; Sly is already enabled via the (common-lisp) module in init.el.
 ;; If you want extra Sly packages later, add them here.
 
-;; Useful navigation & productivity packages
-(package! consult)                     ; Powerful searching (like Telescope)
-(package! embark)                      ; Contextual actions
-(package! marginalia)                  ; Annotations in minibuffer
+;; consult, embark, marginalia and orderless are all bundled with the
+;; :completion (vertico +icons) module, so they don't need declaring here.
 
 ;; Optional but recommended for webdev
 ;; (package! apheleia)                 ; Alternative formatter (if format module isn't enough)

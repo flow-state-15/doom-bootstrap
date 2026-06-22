@@ -1,0 +1,7 @@
+# This empty directory is where your personal YASnippet templates live.
+
+# Doom expects $DOOMDIR/snippets/ to exist; without it, startup prints
+
+# "[yas] Check your `yas-snippet-dirs'" warnings. Keep this file so the
+
+# directory is tracked by git and present on every machine.

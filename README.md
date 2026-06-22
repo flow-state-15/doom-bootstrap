@@ -31,7 +31,7 @@ I'm not building it yet. Right now I'm keeping things simpler so I can actually 
 Clone the repo (anywhere - the scripts find their own path) and run the install script for your system:
 
 ```bash
-git clone git@github.com:flow-state-15/doom-bootstrap.git ~/doom-bootstrap
+git clone https://github.com/flow-state-15/doom-bootstrap.git ~/doom-bootstrap
 cd ~/doom-bootstrap
 
 # macOS
@@ -57,7 +57,7 @@ All languages are enabled for **syntax highlighting out of the box**. To get com
 M-x doom/doctor      # health check
 ```
 
-Whenever installing a new tool later, run `doom env` so GUI Emacs picks up your PATH, then restart Emacs.
+Whenever installing a new tool later, run `doom sync --env` so GUI Emacs picks up your PATH, then restart Emacs.
 
 ## Notes
 

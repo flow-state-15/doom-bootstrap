@@ -10,13 +10,12 @@ echo ""
 echo "-> Updating system..."
 sudo apt update && sudo apt upgrade -y
 
-echo "-> Installing base tools and Emacs build/runtime deps..."
+echo "-> Installing base tools and Emacs..."
 sudo apt install -y \
   git curl unzip ripgrep fd-find build-essential \
   cmake libtool-bin \
   sqlite3 libsqlite3-dev \
   libxml2-utils shfmt sbcl shellcheck markdown \
-  libgccjit-13-dev libgtk-3-dev libgnutls28-dev \
   emacs
 
 # Doom expects `fd`; Debian/Ubuntu ship it as `fdfind`.
@@ -26,20 +25,26 @@ if command -v fdfind >/dev/null 2>&1; then
   ln -sf "$(command -v fdfind)" "$HOME/.local/bin/fd"
 fi
 
-# Fonts (Nerd Font symbols; config.el uses "Symbols Nerd Font Mono")
-echo "-> Installing fonts..."
+# Fonts (Nerd Fonts; config.el uses "JetBrainsMono Nerd Font" for text and
+# "Symbols Nerd Font Mono" for icons)
+echo "-> Installing fonts (JetBrains Mono + Symbols Nerd Font)..."
 sudo apt install -y fonts-noto-color-emoji
 FONT_DIR="$HOME/.local/share/fonts"
 mkdir -p "$FONT_DIR"
 FONT_TMP="$(mktemp -d)"
-if curl -fL -o "$FONT_TMP/symbols.zip" \
-  "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/NerdFontsSymbolsOnly.zip"; then
-  unzip -o "$FONT_TMP/symbols.zip" -d "$FONT_TMP/symbols" >/dev/null
-  cp "$FONT_TMP"/symbols/*.ttf "$FONT_DIR"/ 2>/dev/null || true
-  fc-cache -f "$FONT_DIR" >/dev/null
-else
-  echo "   (warning) Nerd Font download failed; run 'M-x nerd-icons-install-fonts' in Emacs later."
-fi
+# Download a Nerd Font release asset ($1) and install its .ttf files.
+install_nerd_font() {
+  if curl -fL -o "$FONT_TMP/$1" \
+    "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/$1"; then
+    unzip -o "$FONT_TMP/$1" -d "$FONT_TMP/${1%.zip}" >/dev/null
+    cp "$FONT_TMP/${1%.zip}"/*.ttf "$FONT_DIR"/ 2>/dev/null || true
+  else
+    echo "   (warning) $1 download failed; run 'M-x nerd-icons-install-fonts' in Emacs later."
+  fi
+}
+install_nerd_font "JetBrainsMono.zip"
+install_nerd_font "NerdFontsSymbolsOnly.zip"
+fc-cache -f "$FONT_DIR" >/dev/null
 rm -rf "$FONT_TMP"
 
 # Doom Emacs
@@ -49,8 +54,14 @@ REPO_DOOM_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/doom"
 
 echo "-> Installing Doom Emacs..."
 if [ ! -d "$DOOM_DIR" ]; then
-  git clone --depth 1 https://github.com/doomemacs/doomemacs "$DOOM_DIR"
+  git clone --depth 1 --recurse-submodules \
+    https://github.com/doomemacs/doomemacs "$DOOM_DIR"
 fi
+# Doom keeps its modules in a git submodule (sources/doom+ -> doomemacs/modules).
+# Without it, NO module packages install (no evil, themes, completion, LSP...),
+# which looks like a broken "white" Emacs. Run this unconditionally so a
+# pre-existing or partial clone gets repaired too (it's a no-op when complete).
+git -C "$DOOM_DIR" submodule update --init --recursive
 
 # Symlink the personal config from this repo. If a real dir/file already exists
 # there, back it up so we don't create a nested symlink inside it.
@@ -66,21 +77,35 @@ ln -sfn "$REPO_DOOM_DIR" "$PERSONAL_DOOM_DIR"
 for rcfile in ~/.bashrc ~/.zshrc; do
   if [ -f "$rcfile" ]; then
     if ! grep -q '.config/emacs/bin' "$rcfile"; then
+      # Written literally into the rc file so they expand at shell startup, not now.
+      # shellcheck disable=SC2016
       {
         echo ''
         echo '# Doom Emacs'
         echo 'export PATH="$HOME/.local/bin:$HOME/.config/emacs/bin:$PATH"'
         echo 'export DOOMDIR="$HOME/.config/doom"'
+        # One-word launcher: starts an Emacs daemon on first use (instant frames,
+        # persistent session after), then opens a GUI frame. After 'doom sync',
+        # restart it with: emacsclient -e '(kill-emacs)' ; em
+        echo "alias em='emacsclient -c -n -a \"\"'"
       } >> "$rcfile"
     fi
   fi
 done
 
-# Install packages for our config, then snapshot env for GUI Emacs.
-# (Config is already symlinked, so 'doom sync' is the right entry point.)
-echo "-> Running doom sync (installs packages; first run takes a while)..."
-"$DOOM_DIR/bin/doom" sync
-"$DOOM_DIR/bin/doom" env
+# Notes directories (org-roam expects ~/org/roam to exist on first launch).
+echo "-> Creating notes directories (~/org, ~/org/roam)..."
+mkdir -p "$HOME/org/roam"
+
+# Install packages for our config and snapshot env for GUI Emacs in one step.
+# (Config is already symlinked, so 'doom sync' is the right entry point. The
+# --env flag regenerates the envvar file; the old standalone 'doom env' command
+# was removed in newer Doom.)
+# Pre-create the init.d dir: on bleeding-edge Doom the env writer errors out if
+# this directory doesn't already exist.
+mkdir -p "$DOOM_DIR/.local/etc/init.d"
+echo "-> Running doom sync --env (installs packages; first run takes a while)..."
+"$DOOM_DIR/bin/doom" sync --env
 
 cat <<'EOF'
 
@@ -93,6 +118,6 @@ Next steps:
 
 IMPORTANT - language tooling is NOT installed yet:
   * Your JS/TS/JSON/YAML stack needs Node (see DEPENDENCIES.md, section 0).
-  * After installing any tool, run 'doom env' so GUI Emacs can find it.
+  * After installing any tool, run 'doom sync --env' so GUI Emacs can find it.
   * See DEPENDENCIES.md for per-language servers/formatters.
 EOF

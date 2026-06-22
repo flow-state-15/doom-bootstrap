@@ -78,8 +78,11 @@
 
 ;; --- Appearance ---
 (setq doom-theme 'doom-one)
-(setq doom-font (font-spec :family "Symbols Nerd Font Mono" :size 14))
-(setq doom-variable-pitch-font (font-spec :family "Symbols Nerd Font Mono" :size 14))
+;; Primary font is a Nerd-patched mono (installed by the bootstrap scripts) so
+;; normal text AND glyphs render. "Symbols Nerd Font Mono" is symbols-only and
+;; must NOT be the main font; it is used as the dedicated symbol font instead.
+(setq doom-font (font-spec :family "JetBrainsMono Nerd Font" :size 14)
+      doom-symbol-font (font-spec :family "Symbols Nerd Font Mono"))
 
 ;; --- Evil / Motions ---
 (setq evil-want-fine-undo t)
@@ -92,30 +95,48 @@
  x-stretch-cursor t)
 
 ;; --- Webdev (React + TS/JS) ---
-;; Tree-sitter + format on save should handle most of it.
-;; Prettier should just work if it's in your path or node_modules.
-;; Use tree-sitter modes where available
-(add-hook 'js-mode-hook #'tree-sitter-mode)
-(add-hook 'typescript-mode-hook #'tree-sitter-mode)
+;; The (web +tree-sitter) module and :tools tree-sitter handle parsing; the
+;; :editor format (+onsave) module runs Prettier on save. Doom prefers a
+;; project-local node_modules/.bin/prettier when present (see DEPENDENCIES.md).
 
 ;; --- Common Lisp ---
-;; Sly is enabled in init.el via (lisp +sly)
-;; Add any Sly-specific config here when needed
+;; Sly + SBCL come from the (common-lisp) module in init.el. SBCL is already
+;; the default; this just states it explicitly. M-x sly starts the REPL.
 (setq sly-lisp-implementations '((sbcl ("sbcl"))))
 
 ;; --- Notes / Org ---
-(use-package! org-roam
-  :after org
-  :config
-  (setq org-roam-directory "~/org/roam")
+;; org-roam itself is provided by the (org +roam) module in init.el. Point it
+;; at our roam directory, make sure that directory exists, then enable DB
+;; autosync once org-roam has loaded.
+(setq org-roam-directory "~/org/roam")
+(make-directory org-roam-directory t)
+(after! org-roam
   (setq org-roam-completion-everywhere t)
-  (org-roam-db-autosync-mode))
+  (org-roam-db-autosync-mode +1))
 
 ;; Makes linking between Emacs and Obsidian easier while I migrate
 (setq org-id-link-to-org-use-id t)
 
 ;; --- Navigation ---
-(use-package! consult)
+;; consult, embark, marginalia and orderless are all bundled with the
+;; :completion (vertico +icons) module, so there's nothing to require here.
+
+;; --- Emoji ---
+;; The :ui emoji module enables `global-emojify-mode' from `doom-first-buffer-hook'.
+;; Two daemon-specific problems, both fixed here at config-load time (NOT inside
+;; an `after!' block, which wouldn't run until emojify lazy-loads — too late):
+;;
+;; 1. The hook races daemon startup and errors "Selecting deleted buffer". So in
+;;    a daemon we wait for the first real frame before enabling emoji.
+;; 2. On first activation emojify wants to DOWNLOAD its emoji image set and asks
+;;    a yes/no question. In a daemon that prompt has no frame to show in and
+;;    blocks the whole server ("Server not responding"). We use the +unicode
+;;    style (emoji render as font glyphs — no images needed), so just disable the
+;;    download/prompt entirely.
+(setq emojify-download-emojis-p nil)
+(when (daemonp)
+  (remove-hook 'doom-first-buffer-hook #'global-emojify-mode)
+  (add-hook 'server-after-make-frame-hook #'global-emojify-mode))
 
 ;; --- Misc ---
 (use-package! gcmh
