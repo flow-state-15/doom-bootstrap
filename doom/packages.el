@@ -69,7 +69,7 @@
 
 ;; Optional but recommended for webdev
 ;; (package! apheleia)                 ; Alternative formatter (if format module isn't enough)
-;; (package! prettier)                 ; If we want more control over Prettier
+;; (package! prettier)                 ; For more control over Prettier
 
 ;; Future AI integration (Option B territory)
 ;; (package! gptel)

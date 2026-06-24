@@ -74,10 +74,15 @@
 ;; You can also try 'gd' (or 'C-c c d') to jump to their definition and see how
 ;; they are implemented.
 
-;; My personal settings. Nothing too fancy yet.
+;; Personal settings.
 
 ;; --- Appearance ---
-(setq doom-theme 'doom-one)
+;; To browse themes live, run `M-x consult-theme' and move through the list:
+;; each one previews instantly. Set the chosen name here to make it permanent,
+;; save, then reload with `SPC h r r'. Readable starting points: doom-gruvbox,
+;; doom-monokai-pro, doom-dracula, doom-nord-aurora, doom-palenight (dark) or
+;; doom-one-light, doom-gruvbox-light, doom-flatwhite (light).
+(setq doom-theme 'doom-gruvbox)
 ;; Primary font is a Nerd-patched mono (installed by the bootstrap scripts) so
 ;; normal text AND glyphs render. "Symbols Nerd Font Mono" is symbols-only and
 ;; must NOT be the main font; it is used as the dedicated symbol font instead.
@@ -99,6 +104,41 @@
 ;; :editor format (+onsave) module runs Prettier on save. Doom prefers a
 ;; project-local node_modules/.bin/prettier when present (see DEPENDENCIES.md).
 
+;; Emacs' built-in tree-sitter modes (typescript-ts-mode, tsx-ts-mode,
+;; js-ts-mode) only fontify *declarations*, JSX tags, and call targets. Bare
+;; variable references and `object.property' reads get no face, so member-heavy
+;; React/Redux code (e.g. `preparedModel.recordTypes') looks mostly uncolored.
+;; These rules fill that gap with the semantic "use" faces. `:override nil'
+;; means only currently-unfaced nodes are touched, so declarations, JSX tags,
+;; function calls and types keep their existing colors. How vivid the result
+;; looks depends on the theme's `font-lock-{variable,property}-use-face'; some
+;; (e.g. doom-feather-dark) make them subtle, others (e.g. doom-gruvbox) bolder.
+(defvar-local +js--extra-fontified nil)
+(defun +js/extra-treesit-fontification ()
+  "Fontify variable references and property reads in JS/TS tree-sitter modes."
+  (unless +js--extra-fontified
+    (when-let* ((lang (treesit-language-at (point-min))))
+      (when (memq lang '(javascript typescript tsx))
+        (setq +js--extra-fontified t)
+        (setq treesit-font-lock-settings
+              (append treesit-font-lock-settings
+                      (treesit-font-lock-rules
+                       :language lang
+                       :feature 'variable-use
+                       :override nil
+                       '((identifier) @font-lock-variable-use-face)
+                       :language lang
+                       :feature 'property-use
+                       :override nil
+                       '((member_expression
+                          property: (property_identifier) @font-lock-property-use-face)))))
+        (cl-pushnew 'property-use (nth 3 treesit-font-lock-feature-list))
+        (cl-pushnew 'variable-use (nth 3 treesit-font-lock-feature-list))
+        (treesit-font-lock-recompute-features)
+        (when font-lock-mode (font-lock-flush))))))
+(dolist (hook '(js-ts-mode-hook typescript-ts-mode-hook tsx-ts-mode-hook))
+  (add-hook hook #'+js/extra-treesit-fontification))
+
 ;; --- Common Lisp ---
 ;; Sly + SBCL come from the (common-lisp) module in init.el. SBCL is already
 ;; the default; this just states it explicitly. M-x sly starts the REPL.
@@ -106,7 +146,7 @@
 
 ;; --- Notes / Org ---
 ;; org-roam itself is provided by the (org +roam) module in init.el. Point it
-;; at our roam directory, make sure that directory exists, then enable DB
+;; at the roam directory, make sure that directory exists, then enable DB
 ;; autosync once org-roam has loaded.
 (setq org-roam-directory "~/org/roam")
 (make-directory org-roam-directory t)
@@ -114,7 +154,7 @@
   (setq org-roam-completion-everywhere t)
   (org-roam-db-autosync-mode +1))
 
-;; Makes linking between Emacs and Obsidian easier while I migrate
+;; Makes linking between Emacs and Obsidian easier during migration
 (setq org-id-link-to-org-use-id t)
 
 ;; --- Navigation ---
@@ -123,16 +163,19 @@
 
 ;; --- Emoji ---
 ;; The :ui emoji module enables `global-emojify-mode' from `doom-first-buffer-hook'.
-;; Two daemon-specific problems, both fixed here at config-load time (NOT inside
-;; an `after!' block, which wouldn't run until emojify lazy-loads — too late):
+;; Three things are handled here at config-load time (NOT inside an `after!'
+;; block, which would not run until emojify lazy-loads, which is too late):
 ;;
 ;; 1. The hook races daemon startup and errors "Selecting deleted buffer". So in
-;;    a daemon we wait for the first real frame before enabling emoji.
-;; 2. On first activation emojify wants to DOWNLOAD its emoji image set and asks
-;;    a yes/no question. In a daemon that prompt has no frame to show in and
-;;    blocks the whole server ("Server not responding"). We use the +unicode
-;;    style (emoji render as font glyphs — no images needed), so just disable the
-;;    download/prompt entirely.
+;;    a daemon, enabling emoji waits for the first real frame.
+;; 2. The display style is forced to `unicode' (emoji render as font glyphs).
+;;    The module's +unicode flag does not reliably set this, and the default
+;;    `image' style makes emojify repeatedly warn "Not downloading emoji images
+;;    for now" (emojify.el only emits that warning when the style is `image').
+;; 3. Image downloads are disabled as a backstop: the unicode style needs no
+;;    images, and in a daemon the download prompt has no frame and can block the
+;;    server ("Server not responding").
+(setq emojify-display-style 'unicode)
 (setq emojify-download-emojis-p nil)
 (when (daemonp)
   (remove-hook 'doom-first-buffer-hook #'global-emojify-mode)

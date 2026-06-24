@@ -1,34 +1,32 @@
 # Doom Emacs Setup
 
-This is my Doom Emacs configuration. I wanted one environment that feels good for Vim motions and that handles all other dev and information organization tasks.
+A Doom Emacs configuration built around one goal: a single keyboard-driven environment, with Vim motions, for both development and note-taking. It replaces the usual split across a graphical editor, a notes app, and a separate terminal so that coding and thinking happen in one place.
 
-I got tired of VS Code, Obsidian, and the terminal. The goal is to eventually have most of my work (coding + thinking) happen in one place without fighting the tools.
+New here? Start with the [engineering guide](GUIDE.md), which takes a graphical-editor developer to daily proficiency in this config. Keep [CHEATSHEET.md](CHEATSHEET.md) handy for keybindings, and see [DEPENDENCIES.md](DEPENDENCIES.md) for per-language tooling.
 
-## How This Repo is Organized
+## How this repo is organized
 
-I split this into two paths so I don't overwhelm myself while I'm still learning.
+The setup is split into two paths so the environment stays learnable while it grows.
 
-### Option A (What I'm Actually Using)
+### Option A (the current setup)
 
-This is the current, practical setup. It's focused on being fast and usable without too much complexity. It includes:
+The practical configuration in daily use. It favors speed and usability over completeness:
 
-- Solid Vim motions through Doom + Evil
-- Good support for React/TypeScript work (with Prettier on save)
-- Proper Sly setup for Common Lisp
-- Decent navigation and search
-- A basic but usable Org + org-roam foundation (with some Obsidian compatibility for now)
+- Vim motions through Doom and Evil
+- React and TypeScript support, with Prettier on save
+- Common Lisp through Sly and SBCL
+- Project navigation and search
+- An Org and org-roam foundation, with enough Obsidian compatibility to migrate notes over time
 
-This is what the install scripts set up. It's meant to be something I can actually rely on while I get comfortable.
+This is what the install scripts set up. It is meant to be relied on daily while the motions and workflow become second nature.
 
-### Option B (Stretch Goal)
+### Option B (stretch goal)
 
-This lives in `docs/option-b-vision.md`. It's the more ambitious version of what I eventually want — better notes system, deeper AI integration, faster workflows, etc.
+The more ambitious version lives in [docs/option-b-vision.md](docs/option-b-vision.md): a stronger notes system, deeper editor-native AI tooling, and faster workflows. It is intentionally not built yet. Keeping Option A small keeps it usable for learning instead of a constant tweaking project, and Option B is the direction to revisit once the basics feel natural.
 
-I'm not building it yet. Right now I'm keeping things simpler so I can actually learn and use the environment instead of constantly tweaking it. I'll revisit Option B once the basics feel natural.
+## Quick start
 
-## Quick Start
-
-Clone the repo (anywhere - the scripts find their own path) and run the install script for your system:
+Clone the repository anywhere (the scripts find their own path) and run the script for your system:
 
 ```bash
 git clone https://github.com/flow-state-15/doom-bootstrap.git ~/doom-bootstrap
@@ -41,15 +39,15 @@ cd ~/doom-bootstrap
 ./install-wsl2.sh
 ```
 
-After it finishes, your personal config lives in the `doom/` folder of this repo and gets symlinked to `~/.config/doom`, with Doom itself in `~/.config/emacs`.
+When it finishes, the personal config lives in the `doom/` folder of this repo and is symlinked to `~/.config/doom`, with Doom itself in `~/.config/emacs`.
 
-### What the scripts do (and don't)
+### What the scripts do (and do not)
 
-The scripts set up a **working editor**: Emacs, Doom, the symlinked config, fonts, and the small stable base tools. They deliberately **do not** install language runtimes, LSP servers, or formatters - those vary too much by machine and are documented in **[DEPENDENCIES.md](DEPENDENCIES.md)** to manually install as needed.
+The scripts set up a **working editor**: Emacs, Doom, the symlinked config, fonts, and a small set of stable base tools. They deliberately **do not** install language runtimes, LSP servers, or formatters, because those vary too much by machine. Those are documented in **[DEPENDENCIES.md](DEPENDENCIES.md)** and installed as needed.
 
-All languages are enabled for **syntax highlighting out of the box**. To get completion / go-to-definition / format-on-save for a language, follow its section in `DEPENDENCIES.md`.
+Most languages highlight out of the box. The `+tree-sitter` languages (JS/TS, the web stack, C/C++) need a one-time grammar compile, documented in **[DEPENDENCIES.md](DEPENDENCIES.md)** (section 5). Completion, go-to-definition, and format-on-save come from following a language's section there as well.
 
-> Node is the gateway to the JS/TS/JSON/YAML stack and is intentionally user-managed - see `DEPENDENCIES.md` section 0 first.
+> Node is the gateway to the JS/TS/JSON/YAML stack and is intentionally user-managed. See [DEPENDENCIES.md](DEPENDENCIES.md) section 0 first.
 
 ### First run
 
@@ -57,13 +55,12 @@ All languages are enabled for **syntax highlighting out of the box**. To get com
 M-x doom/doctor      # health check
 ```
 
-Whenever installing a new tool later, run `doom sync --env` so GUI Emacs picks up your PATH, then restart Emacs.
+After installing any new tool later, run `doom sync --env` so the graphical Emacs picks up your PATH, then restart Emacs.
 
 ## Notes
 
-The leader key is SPC (standard Doom behavior).
-Most of the navigation stuff lives under SPC s and SPC f.
+The leader key is `SPC` (standard Doom). Most navigation lives under `SPC s` (search) and `SPC f` (files). The full reference is in [CHEATSHEET.md](CHEATSHEET.md).
 
-Languages: my daily drivers are JS/TS, JSON, XML, YAML, and PHP (work) plus Common Lisp via Sly/SBCL (personal). Everything else (Rust, Go, C/C++, Python, Lua, Zig, etc.) is enabled for reading/highlighting; install its tooling from `DEPENDENCIES.md` if I start writing it. Common Lisp uses Sly (not SLIME). XML uses Emacs' built-in `nxml-mode`.
+The daily-driver languages are JS/TS, JSON, XML, YAML, and PHP for work, plus Common Lisp through Sly and SBCL for personal projects. Everything else (Rust, Go, C/C++, Python, Lua, Zig, and more) is enabled for reading and highlighting; install its tooling from [DEPENDENCIES.md](DEPENDENCIES.md) when writing it becomes necessary. Common Lisp uses Sly, not SLIME. XML uses Emacs' built-in `nxml-mode`.
 
-This setup will probably change as I use it more and figure out what I actually need. For now, this feels like a good place to start.
+This configuration will keep changing with use. For now it is a deliberate, working starting point.

@@ -1,34 +1,36 @@
-# Option B - The Stretch Goal
+# Option B: The Stretch Goal
 
-This is the bigger, more ambitious version of this setup. Not what I'm using day to day right now, but something I want to work toward once I'm more comfortable and know what I actually need.
+The larger, more ambitious version of this setup. Not the daily configuration today, but the direction to grow toward once the fundamentals feel natural and the real requirements are clear.
 
-## What I'm eventually aiming for
+## The long-term aim
 
-- A notes system that feels as good as (or better than) Obsidian for linking and thinking, but lives inside Emacs.
-- Being able to move extremely fast across big codebases without friction.
-- Having everything feel like one cohesive environment instead of a bunch of tools duct-taped together.
+- A notes system that matches or beats Obsidian for linking and thinking, while living entirely inside Emacs.
+- Movement across large codebases with as little friction as possible.
+- One cohesive environment instead of a set of separate tools held together loosely.
 
-## Areas I care about long term
+## Areas that matter long term
 
-**Notes & Thinking**
-- Better org-roam workflows
-- Stronger querying and agenda stuff
-- Eventually moving most of my thinking into Emacs instead of keeping Obsidian around
+**Notes and thinking**
 
-**AI + Development**
-- Using AI inside Emacs properly (especially with Sly and big codebases)
-- Being able to talk to the codebase, generate code-as-data, explore ideas, etc.
+- Stronger org-roam workflows
+- Better querying and agenda views
+- Moving the bulk of note-taking into Emacs instead of keeping Obsidian alongside it
 
-**Speed & Feel**
-- Navigation that feels as fast as the best Neovim setups
+**AI and development**
+
+- Editor-native AI tooling, especially against Sly and large codebases
+- Treating the codebase as something to query: generating code-as-data, exploring ideas, and working problems through in place
+
+**Speed and feel**
+
+- Navigation that keeps pace with the fastest Neovim setups
 - Minimal context switching
-- REPL-driven workflows that actually feel good
+- REPL-driven workflows that are genuinely pleasant to use
 
 **Languages**
-- Rock solid support for the languages I actually use: TypeScript/React, Common Lisp, Python, Lua, C/C++
 
-## Why this is separate
+- Solid support for the languages actually in use: TypeScript/React, Common Lisp, Python, Lua, C/C++
 
-Right now I'm still learning motions and getting comfortable in Emacs. Adding everything at once would probably slow me down. So Option A is what I'm actually running. This file is just to keep the bigger picture somewhere I can find it later.
+## Why this is kept separate
 
-I'll come back to this once the basics feel natural.
+Option A stays small on purpose. While motions and the core workflow are still becoming automatic, adding everything at once would slow the learning rather than speed the work. Option A is the configuration that runs day to day; this document holds the larger picture so it stays on record. Revisit it once the basics feel natural.

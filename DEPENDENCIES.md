@@ -5,7 +5,7 @@ This repo splits responsibilities:
 - **The install scripts** (`install-wsl2.sh`, `install-macos.sh`) set up a _working editor_: Emacs, Doom, the symlinked config, fonts, and the small, stable base tools (ripgrep, fd, sqlite, vterm build deps, SBCL, shellcheck, shfmt, xmllint).
 - **This document** covers the _language tooling_ (runtimes, LSP servers, formatters). These have the most version/platform variance, so they are intentionally **not** scripted. You install only what you need, when you need it.
 
-Every `:lang` module is already **enabled** in `doom/init.el`, so **syntax highlighting works out of the box for all listed languages** with zero installs. What you install from this doc is the rest: LSP (completion, go-to-def, diagnostics) and format-on-save.
+Every `:lang` module is already **enabled** in `doom/init.el`, so **most languages highlight out of the box** with zero installs. The exception is the `+tree-sitter` languages (JavaScript/TypeScript, the web stack, and C/C++): their built-in tree-sitter modes need a one-time native grammar compile, covered in section 5. What you install from this doc is the rest: LSP (completion, go-to-def, diagnostics) and format-on-save.
 
 ---
 
@@ -32,11 +32,11 @@ If a server works in `emacs -nw` (terminal) but not in the GUI, you forgot `doom
 
 ## 0. CRITICAL, USER-MANAGED: Node.js / npm
 
-**Node is the gateway to the entire JavaScript/TypeScript/JSON/YAML work stack** (their language servers and Prettier all run on Node). It is deliberately **not** installed by the scripts, because the "right" way to install Node varies and people (myself included) hit conflicts mixing Homebrew Node with version managers.
+**Node is the gateway to the entire JavaScript/TypeScript/JSON/YAML work stack** (their language servers and Prettier all run on Node). It is deliberately **not** installed by the scripts, because the "right" way to install Node varies, and mixing Homebrew Node with version managers is a common source of conflicts.
 
-**Pick ONE method — do not mix them:**
+**Pick ONE method, and do not mix them:**
 
-- **Recommended — nvm (both OSes):** check <https://github.com/nvm-sh/nvm#installing-and-updating> for the current version, then:
+- **Recommended (nvm, both OSes):** check <https://github.com/nvm-sh/nvm#installing-and-updating> for the current version, then:
   ```bash
   curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
   # restart shell, then:
@@ -48,7 +48,7 @@ If a server works in `emacs -nw` (terminal) but not in the GUI, you forgot `doom
 
 Verify: `node -v && npm -v`.
 
-### Global vs project — which Node artifacts go where
+### Global vs project: which Node artifacts go where
 
 | Install globally (`npm i -g`)                                                                                                                              | Install per-project (`npm i -D`)                                               |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
@@ -98,7 +98,7 @@ brew install git ripgrep fd coreutils cmake libtool sqlite libxml2 shfmt sbcl sh
 
 ## 2. Daily work stack (you write these)
 
-### JavaScript / TypeScript / React / HTML / CSS — `:lang (javascript +lsp +tree-sitter)`, `(web +lsp +tree-sitter)`
+### JavaScript / TypeScript / React / HTML / CSS: `:lang (javascript +lsp +tree-sitter)`, `(web +lsp +tree-sitter)`
 
 Requires Node (section 0).
 
@@ -112,11 +112,11 @@ npm i -D typescript prettier
 - `typescript-language-server` → TS/JS LSP. `vscode-langservers-extracted` → HTML/CSS/JSON/ESLint servers.
 - Prettier provides format-on-save; Doom uses the project copy if present.
 
-### JSON — `:lang (json +lsp)`
+### JSON: `:lang (json +lsp)`
 
 Server comes from `vscode-langservers-extracted` (installed above). Formatting via Prettier (project). Nothing else to install.
 
-### YAML — `:lang (yaml +lsp)`
+### YAML: `:lang (yaml +lsp)`
 
 ```bash
 npm i -g yaml-language-server
@@ -124,7 +124,7 @@ npm i -g yaml-language-server
 
 Formatting via Prettier (project).
 
-### XML — built-in `nxml-mode` (no Doom module)
+### XML: built-in `nxml-mode` (no Doom module)
 
 Highlighting/editing works out of the box. There is no LSP. For reformatting use `xmllint` (installed in the base):
 
@@ -132,20 +132,20 @@ Highlighting/editing works out of the box. There is no LSP. For reformatting use
 xmllint --format messy.xml --output clean.xml
 ```
 
-Optional: wire `xmllint` into format-on-save by adding an `apheleia` formatter in `config.el` (ask if you want this — it is off by default).
+Optional: wire `xmllint` into format-on-save by adding an `apheleia` formatter in `config.el` (ask if you want this; it is off by default).
 
-### Common Lisp — `:lang common-lisp` (your personal stack)
+### Common Lisp: `:lang common-lisp` (your personal stack)
 
 - `sbcl` is installed by the base. `M-x sly` starts a REPL against it (matches `sly-lisp-implementations` in `config.el`).
-- Optional but recommended — **Quicklisp** for libraries:
+- Optional but recommended, **Quicklisp** for libraries:
   ```bash
   curl -O https://beta.quicklisp.org/quicklisp.lisp
   sbcl --load quicklisp.lisp --eval '(quicklisp-quickstart:install)' --eval '(ql:add-to-init-file)' --quit
   ```
 
-### PHP — `:lang (php +lsp)` (you mostly _read_ this)
+### PHP: `:lang (php +lsp)` (you mostly _read_ this)
 
-Highlighting works out of the box. **No paid tooling required** — Doom's default `intelephense` has a paid tier, and you do not need it.
+Highlighting works out of the box. **No paid tooling required.** Doom's default `intelephense` has a paid tier, and you do not need it.
 
 - Run PHP: `sudo apt install -y php-cli` / `brew install php`
 - Optional **free, Node-free** LSP if you ever want completion/jump: [`phpactor`](https://github.com/phpactor/phpactor)
@@ -156,13 +156,23 @@ Highlighting works out of the box. **No paid tooling required** — Doom's defau
   (`composer` itself: `sudo apt install -y composer` / `brew install composer`.)
 - Skip intelephense. For read-only work, highlighting alone is usually enough.
 
+### Docker / Dockerfile: `:tools (docker +lsp)`
+
+Requires Node (section 0). The module gives `dockerfile-mode`, container management (`M-x docker`), an LSP, and a tree-sitter grammar.
+
+```bash
+npm i -g dockerfile-language-server-nodejs   # provides the docker-langserver binary
+```
+
+Dockerfiles are routed to `dockerfile-ts-mode`, so they also need the native grammar compiled once (see section 5). Container management also expects the `docker` CLI to be on PATH.
+
 ---
 
 ## 3. Read-only languages (highlighting now; install the rest only if you start writing them)
 
 Each is already enabled, so you get highlighting immediately. Install the runtime/server/formatter below only when you want full IDE features. Run `doom sync --env` afterward.
 
-### Python — `:lang (python +lsp)`
+### Python: `:lang (python +lsp)`
 
 ```bash
 # runtime (usually present)
@@ -175,14 +185,14 @@ pipx install python-lsp-server                 # pure python
 pipx install black isort
 ```
 
-### Rust — `:lang (rust +lsp)`
+### Rust: `:lang (rust +lsp)`
 
 ```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 rustup component add rust-analyzer rustfmt clippy
 ```
 
-### Go — `:lang (go +lsp)`
+### Go: `:lang (go +lsp)`
 
 ```bash
 sudo apt install -y golang-go        # or: brew install go
@@ -191,18 +201,18 @@ go install golang.org/x/tools/cmd/goimports@latest
 # ensure "$(go env GOPATH)/bin" is on PATH
 ```
 
-### C / C++ — `:lang (cc +lsp +tree-sitter)`
+### C / C++: `:lang (cc +lsp +tree-sitter)`
 
 ```bash
 sudo apt install -y clangd clang-format   # or: brew install llvm  (provides clangd + clang-format)
 ```
 
-### Lua — `:lang (lua +lsp)`
+### Lua: `:lang (lua +lsp)`
 
 ```bash
 # runtime
 sudo apt install -y lua5.4                # or: brew install lua
-# LSP — lua-language-server
+# LSP: lua-language-server
 brew install lua-language-server          # macOS: easy
 # Ubuntu: no clean apt package; grab a release binary:
 #   https://github.com/LuaLS/lua-language-server/releases  (unpack into ~/.local, add bin to PATH)
@@ -211,23 +221,23 @@ brew install lua-language-server          # macOS: easy
 cargo install stylua                      # needs Rust, or download a stylua release binary
 ```
 
-### Zig — `:lang (zig +lsp)`
+### Zig: `:lang (zig +lsp)`
 
 ```bash
 # zig: brew install zig   |   download from https://ziglang.org/download/   |   snap install zig --classic
-# zls (LSP) — version MUST match your zig version:
+# zls (LSP): version MUST match your zig version:
 brew install zls          # macOS
 # others: https://github.com/zigtools/zls/releases  (match zig version)
 ```
 
-### Shell — `:lang (sh +lsp)`
+### Shell: `:lang (sh +lsp)`
 
 ```bash
 npm i -g bash-language-server   # LSP (needs Node)
 # shfmt + shellcheck already in the base
 ```
 
-### Markdown — `:lang markdown`
+### Markdown: `:lang markdown`
 
 Highlighting + preview work via `markdown`/`discount` (base). Optional formatting via Prettier (project).
 
@@ -247,7 +257,17 @@ then restart Emacs. `config.el` uses **JetBrainsMono Nerd Font** for text and **
 
 ## 5. Tree-sitter grammars
 
-Doom's `:tools tree-sitter` (with `+tree-sitter` flags on `cc`/`web`) gets precompiled grammars from `tree-sitter-langs` automatically on `doom sync`. No manual grammar install is normally needed.
+The `+tree-sitter` flags in this config (on `javascript`, `web`, and `cc`) plus the `(docker +lsp)` module send those files to Emacs' built-in tree-sitter modes such as `typescript-ts-mode`, `tsx-ts-mode`, and `dockerfile-ts-mode`. Each of those modes needs a compiled **native grammar** on disk, and the grammars are **not** installed by `doom sync`. You compile them once per machine, using the C compiler from the base install (section 1).
+
+Doom already provides the grammar recipes, so it is a single step. In Emacs, press `SPC ;` (eval-expression) and paste:
+
+```elisp
+(dolist (lang '(javascript typescript tsx jsdoc css html dockerfile)) (treesit-install-language-grammar lang (car treesit-extra-load-path)))
+```
+
+That compiles each grammar into `~/.config/emacs/.local/etc/tree-sitter/`; reopen any open file afterward. For C/C++, add `c` and `cpp` to the list.
+
+Until a grammar is present the file still opens, but highlighting is minimal (plain, uncolored text) and a `treesit ... grammar ... unavailable` warning appears. Languages without a `+tree-sitter` flag use classic regex highlighting and need none of this.
 
 ---
 
